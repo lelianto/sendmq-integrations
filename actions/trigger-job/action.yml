@@ -1,0 +1,75 @@
+name: "SendMQ Trigger Job or Webhook"
+description: "Enqueue an idempotent HTTP background job or publish a webhook event to SendMQ from GitHub Actions"
+author: "SendMQ"
+branding:
+  icon: "send"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "Scoped SendMQ workspace API key (pass via secrets.SENDMQ_API_KEY)"
+    required: true
+  api-url:
+    description: "SendMQ API base URL"
+    required: false
+    default: "https://sendmq.com"
+  mode:
+    description: "Delivery mode: 'job' (POST /v1/jobs) or 'webhook' (POST /v1/webhooks/deliver)"
+    required: false
+    default: "job"
+  url:
+    description: "Target HTTPS URL (required when mode is 'job')"
+    required: false
+  method:
+    description: "HTTP method for job mode (GET, POST, PUT, PATCH, DELETE, HEAD)"
+    required: false
+    default: "POST"
+  headers:
+    description: "Optional JSON object of HTTP headers for job mode"
+    required: false
+  body:
+    description: "Optional JSON payload for job mode"
+    required: false
+  queue:
+    description: "Optional queue name for job mode"
+    required: false
+  delay-seconds:
+    description: "Optional delay in seconds before first attempt"
+    required: false
+  max-attempts:
+    description: "Optional retry max_attempts"
+    required: false
+  event-type:
+    description: "Webhook event_type (required when mode is 'webhook')"
+    required: false
+  payload:
+    description: "JSON payload (required when mode is 'webhook')"
+    required: false
+  endpoint-ids:
+    description: "Optional comma-separated webhook endpoint IDs to target"
+    required: false
+  idempotency-key:
+    description: "Optional Idempotency-Key (defaults to repository:run_id:run_attempt:job)"
+    required: false
+  dry-run:
+    description: "When 'true', print request metadata without calling SendMQ or exposing the request body"
+    required: false
+    default: "false"
+
+outputs:
+  job_id:
+    description: "Created SendMQ job ID (job mode)"
+  status:
+    description: "Job status (job mode)"
+  status_url:
+    description: "Status URL path (job mode)"
+  delivery_id:
+    description: "Delivery ID (job mode)"
+  event_id:
+    description: "Published webhook event ID (webhook mode)"
+  response_json:
+    description: "Raw JSON response from SendMQ, or request metadata in dry-run mode"
+
+runs:
+  using: "node20"
+  main: "index.mjs"

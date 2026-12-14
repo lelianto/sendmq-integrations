@@ -1,0 +1,48 @@
+name: "SendMQ Declarative Sync"
+description: "Diff or apply sendmq.yaml schedules and webhook endpoints to a SendMQ workspace from GitHub Actions"
+author: "SendMQ"
+branding:
+  icon: "refresh-cw"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "Scoped SendMQ workspace API key (pass via secrets.SENDMQ_API_KEY)"
+    required: true
+  api-url:
+    description: "Optional API base URL override. Falls back to SENDMQ_API_URL, then https://sendmq.com."
+    required: false
+  file:
+    description: "Path to sendmq.yaml or sendmq.json (auto-detected if omitted)"
+    required: false
+  config-env:
+    description: "Space-separated environment variable names available for config interpolation"
+    required: false
+  mode:
+    description: "Sync mode: 'diff' (read-only plan) or 'apply' (mutate workspace)"
+    required: false
+    default: "diff"
+  dry-run:
+    description: "When 'true' in apply mode, compute plan without sending write requests"
+    required: false
+    default: "false"
+  prune:
+    description: "When 'true', delete/cancel remote schedules and endpoints not declared in config"
+    required: false
+    default: "false"
+
+outputs:
+  changes_count:
+    description: "Total number of create + update + delete actions"
+  create_count:
+    description: "Number of resources to create"
+  update_count:
+    description: "Number of resources to update"
+  delete_count:
+    description: "Number of resources to delete"
+  summary:
+    description: "Markdown summary of the sync plan/result"
+
+runs:
+  using: "node20"
+  main: "index.mjs"
